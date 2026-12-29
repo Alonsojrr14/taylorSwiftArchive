@@ -31,10 +31,9 @@ taylorSwiftArchive/
 │     ├─ favicon-32x32.png
 │     ├─ favicon.ico
 │     └─ site.webmanifest
-├─ dataTaylor.json       # Interviews database
 ├─ index.html            # Main page
 ├─ style.css             # Styles and era color palettes
-├─ script.js             # Filtering and rendering logic
+├─ script.js             # Data loading, filtering and rendering logic
 └─ README.md             # Project documentation
 
 ```
@@ -59,35 +58,22 @@ This is a **static app** — no build tools or dependencies required.
 
 ---
 
-## 🧾 Data format (`dataTaylor.json`)
+## 🧾 Data format
 
-The archive uses JSON entries to describe each interview. Example:
+There is no local database: the page reads the **Index** tab of the [community Google Sheet](https://docs.google.com/spreadsheets/d/1DuapHXlUsRBN8H7lfdLFzTelJVA0En3HbZ3_W109v04/edit?usp=sharing) on every visit, so edits to the sheet show up without a deploy.
 
-```json
-{
-  "title": "XYZ Radio Interview",
-  "date": "2023-10-21",
-  "era": "Midnights",
-  "type": "Radio Interview",
-  "interviewer": "Jane Doe",
-  "summary": "Taylor discusses creative process and behind-the-scenes of the album.",
-  "link": "https://example.com/interview",
-  "thumbnail": "https://example.com/cover.jpg"
-}
-```
+Columns used: `Era`, `Type`, `Name`, `Conduct Date`, `Release Date`, `Link`, `Notes/Content`, `Interviewer`.
 
-### Tips
-- Keep **era names consistent** (`Fearless (TV)`, `1989 (TV)`, `Midnights`, etc.)
-- Use ISO dates: `YYYY-MM-DD`
-- Summaries: 1–2 sentences max
-- Make sure all **links** are valid
-- Prefer lightweight images for `thumbnail` (≤ 200 KB)
+- The sheet must stay **public** (anyone with the link can view)
+- If columns are **moved or renamed**, update `SHEET_RANGES` and `SHEET_COLUMNS` in `script.js`
+- New era names must be added to `eraCanonical` in `script.js`
+- Rows with neither `Name` nor `Type` (year separators, era milestones) are ignored
 
 ---
 
 ## 🔎 How it works
 
-- `script.js` loads `dataTaylor.json`, renders the list, and applies filters in memory  
+- `script.js` loads the Google Sheet as CSV, renders the list, and applies filters in memory  
 - `style.css` defines era-based colors and responsive rules  
 - `index.html` provides structure and UI elements for filtering  
 

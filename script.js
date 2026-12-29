@@ -1,3 +1,68 @@
+const SHEET_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/1DuapHXlUsRBN8H7lfdLFzTelJVA0En3HbZ3_W109v04/export?format=csv&gid=646756454"
+
+// Column G (full transcripts) is skipped: the page doesn't show it and it is ~95% of the sheet.
+// Both ranges start at row 2 (the header row), so their rows line up.
+const SHEET_RANGES = ["A2:F", "H2:I"]
+const SHEET_COLUMNS = [
+  "Era", "Type", "Name", "Conduct Date", "Release Date", "Link", "Notes/Content", "Interviewer",
+]
+
+// Handles quoted fields containing commas, line breaks and escaped quotes ("")
+function parseCsv(text) {
+  const rows = []
+  let row = []
+  let field = ""
+  let quoted = false
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (quoted) {
+      if (ch !== '"') field += ch
+      else if (text[i + 1] === '"') { field += '"'; i++ }
+      else quoted = false
+    } else if (ch === '"') {
+      quoted = true
+    } else if (ch === ",") {
+      row.push(field)
+      field = ""
+    } else if (ch === "\n") {
+      row.push(field)
+      rows.push(row)
+      row = []
+      field = ""
+    } else if (ch !== "\r") {
+      field += ch
+    }
+  }
+  if (field || row.length) {
+    row.push(field)
+    rows.push(row)
+  }
+  return rows
+}
+
+async function fetchSheetRange(range) {
+  const response = await fetch(`${SHEET_CSV_URL}&range=${range}`)
+  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
+  return parseCsv(await response.text())
+}
+
+async function fetchInterviews() {
+  const [main, extra] = await Promise.all(SHEET_RANGES.map(fetchSheetRange))
+  const [header, ...rows] = main.map((row, i) => [...row, ...(extra[i] || [])])
+
+  // Fail loudly if columns are moved/renamed, or if Google returns a login page
+  if (!header || SHEET_COLUMNS.some((name, i) => header[i]?.trim() !== name)) {
+    throw new Error("O formato da planilha mudou ou ela não está mais pública.")
+  }
+
+  return rows
+    .map((row) => Object.fromEntries(SHEET_COLUMNS.map((name, i) => [name, row[i]?.trim() || null])))
+    // Year separators and "START OF THE ... ERA" milestones have neither name nor type
+    .filter((item) => item.Name || item.Type)
+}
+
 class TaylorArchive {
   constructor() {
     this.rawData = []
@@ -46,6 +111,7 @@ class TaylorArchive {
       "FEARLESS TV ERA": "Fearless (Taylor's Version)",
       "SPEAK NOW ERA": "Speak Now",
       "SPEAK NOW TV ERA": "Speak Now (Taylor's Version)",
+      "SN TV ERA": "Speak Now (Taylor's Version)",
       "RED ERA": "Red",
       "RED TV ERA": "Red (Taylor's Version)",
       "1989 ERA": "1989",
@@ -65,6 +131,8 @@ class TaylorArchive {
     this.normalizeEraName = (raw) => {
       if (!raw) return null
       const key = String(raw).normalize("NFKC").replace(/\s+/g, " ").trim().toUpperCase()
+        // Autofill typos in the sheet: "1988 ERA", "1990 TV ERA", "1991 ERA"...
+        .replace(/^(1988|199\d)(?= (TV )?ERA$)/, "1989")
       if (this.eraCanonical[key]) return this.eraCanonical[key]
       const uiMatch = Object.values(this.eraCanonical).find((v) => v.toUpperCase() === key)
       if (uiMatch) return uiMatch
@@ -100,54 +168,19 @@ class TaylorArchive {
   }
   
 
-  pick(obj, ...keys) {
-    for (const k of keys) {
-      const v = obj?.[k]
-      if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim()
-    }
-    return null
-  }
-
   async loadData() {
     try {
       this.showLoading()
 
-      const response = await fetch("dataTaylor.json")
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
-      const data = await response.json()
-      if (!Array.isArray(data)) throw new Error("Invalid data format")
+      const data = await fetchInterviews()
 
-      this.rawData = data.map((it) => {
-        const subject = this.pick(it, "subject", "Name", "name", "title", "Title")
-        const outlet  = this.pick(it, "outlet", "Outlet", "source", "Source")
-        const url     = this.pick(it, "url", "Link", "link")
-        const tag     = this.pick(it, "tag", "Type", "type", "category", "Category")
-        const author  = this.pick(it, "author", "Interviewer", "Author")
-        const date    = this.pick(it, "date", "Conduct Date", "Release Date")
-        const notes   = this.pick(it, "content", "Notes/Content", "notes", "description", "Description")
-
-        const eraRaw  = this.pick(it, "era", "Era", "ERA")
-        const eraUI   = eraRaw ? this.normalizeEraName(eraRaw) : "Sem Era"
-
-        let name = subject || outlet || null
-        if (!name && url) { try { name = new URL(url).hostname } catch {} }
-        if (!name) {
-          const pieces = []
-          if (outlet) pieces.push(outlet)
-          if (tag) pieces.push(tag)
-          name = pieces.length ? pieces.join(" — ") : "(sem título)"
-        }
-
+      this.rawData = data.map((item) => {
+        const links = this.extractLinks(item.Link)
         return {
-          Name: name,
-          Type: tag || null,
-          Interviewer: author || null,
-          Era: eraUI,
-          "Conduct Date": date || null,
-          "Release Date": date || null,
-          "Notes/Content": notes || null,
-          Link: url || null,
-          _raw: it,
+          ...item,
+          Name: item.Name || (links[0] ? new URL(links[0]).hostname : "(sem título)"),
+          Era: item.Era ? this.normalizeEraName(item.Era) : "Sem Era",
+          Links: links,
         }
       })
 
@@ -157,6 +190,11 @@ class TaylorArchive {
     } catch (error) {
       this.showError(error.message)
     }
+  }
+
+  // A cell may hold several links ("Part 1: https://... Part 2: https://...") or plain text
+  extractLinks(text) {
+    return (text?.match(/https?:\/\/[^\s;]+/g) || []).filter((url) => URL.canParse(url))
   }
 
   showLoading() {
@@ -290,7 +328,7 @@ class TaylorArchive {
     const groupedData = this.groupByEra(this.filteredData)
     this.elements.content.innerHTML = ""
 
-    Object.entries(groupedData).forEach(([era, items]) => {
+    groupedData.forEach((items, era) => {
       const eraSection = this.createEraSection(era, items)
       this.elements.content.appendChild(eraSection)
     })
@@ -311,9 +349,10 @@ class TaylorArchive {
       "Midnights","The Tortured Poets Department","The Life of a Showgirl","Sem Era",
     ]
 
-    const sortedGrouped = {}
-    eraOrder.forEach((era) => { if (grouped[era]) sortedGrouped[era] = grouped[era] })
-    Object.keys(grouped).forEach((era) => { if (!sortedGrouped[era]) sortedGrouped[era] = grouped[era] })
+    // A Map, because plain objects always put integer-like keys ("1989") first
+    const sortedGrouped = new Map()
+    eraOrder.forEach((era) => { if (grouped[era]) sortedGrouped.set(era, grouped[era]) })
+    Object.keys(grouped).forEach((era) => { if (!sortedGrouped.has(era)) sortedGrouped.set(era, grouped[era]) })
     return sortedGrouped
   }
 
@@ -362,7 +401,7 @@ class TaylorArchive {
       </div>
       <div class="card__content">
         <p class="card__description">${this.escapeHtml(item["Notes/Content"] || "Sem descrição disponível.")}</p>
-        ${item.Link ? `<a href="${this.escapeHtml(item.Link)}" target="_blank" rel="noopener noreferrer" class="card__link">🔗 Ver fonte</a>` : ""}
+        ${item.Links.map((url, i) => `<a href="${this.escapeAttr(url)}" target="_blank" rel="noopener noreferrer" class="card__link">🔗 Ver fonte${item.Links.length > 1 ? ` ${i + 1}` : ""}</a>`).join(" ")}
       </div>
     `
     return card
@@ -372,11 +411,13 @@ class TaylorArchive {
 
   formatDate(dateString) {
     if (!dateString) return null
+    // Keep partial dates ("Spring 2005", "Aug 2009", "Oct 1, 2006?") exactly as written
+    if (!/^[A-Za-z]+ \d{1,2}, \d{4}$/.test(dateString)) return this.escapeHtml(dateString)
     try {
       const date = new Date(dateString)
-      if (isNaN(date.getTime())) return dateString
+      if (isNaN(date.getTime())) return this.escapeHtml(dateString)
       return date.toLocaleDateString("pt-BR", { year: "numeric", month: "long", day: "numeric" })
-    } catch { return dateString }
+    } catch { return this.escapeHtml(dateString) }
   }
 
   escapeHtml(text) {
@@ -385,6 +426,8 @@ class TaylorArchive {
     div.textContent = text
     return div.innerHTML
   }
+
+  escapeAttr(text) { return this.escapeHtml(text).replace(/"/g, "&quot;") }
 }
 
 document.addEventListener("DOMContentLoaded", () => new TaylorArchive())
