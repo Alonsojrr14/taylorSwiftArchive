@@ -1,0 +1,16 @@
+{
+  "name": "taylor-swift-archive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tests/support/server.mjs",
+    "test": "playwright test --grep-invert @live",
+    "test:live": "playwright test --grep @live --project=desktop",
+    "snapshot": "node tools/snapshot.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "linkedom": "^0.18.15"
+  }
+}
