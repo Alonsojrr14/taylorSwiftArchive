@@ -9,6 +9,9 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".ico": "image/x-icon" }
 
 createServer((request, response) => {
+  // Imitates a connection that never answers, for one test at a time: cookie "hang=all" or "hang=files" (all but the page)
+  const hang = request.headers.cookie?.match(/hang=(\w+)/)?.[1]
+  if (hang === "all" || (hang === "files" && /\.\w+$/.test(request.url))) return
   const path = decodeURIComponent(new URL(request.url, "http://x").pathname).replace(/^\/taylorSwiftArchive(?=\/)/, "") // same address as on GitHub Pages
   const file = join(root, normalize(path.endsWith("/") ? `${path}index.html` : path))
   readFile(file, (error, data) => {
