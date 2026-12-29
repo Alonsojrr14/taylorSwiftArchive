@@ -217,3 +217,19 @@ test("older browsers (iOS 16) work, filters in the address included", async ({ s
   await site.era("Red").click()
   await expect(page).toHaveURL(/era=red/)
 })
+
+test.describe("very slow connection after a first visit", () => {
+  test.use({ serviceWorkers: "allow" })
+  for (const hang of ["all", "files"]) {
+    test(`opens the saved copy when ${hang === "all" ? "nothing answers" : "only the page answers"}`, async ({ page, context }) => {
+      await page.goto("/")
+      await page.evaluate(() => navigator.serviceWorker.ready)
+      await page.reload() // now controlled by the worker
+      await expect(page.getByRole("article").first()).toBeVisible()
+      await context.addCookies([{ name: "hang", value: hang, url: "http://localhost:5300" }])
+      await page.goto("/?era=red", { waitUntil: "commit" })
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Red", { timeout: 15_000 })
+      await expect(page.getByRole("article").first()).toBeVisible()
+    })
+  }
+})

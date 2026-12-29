@@ -1,6 +1,7 @@
 // Makes the site open offline. Code and data always try the network first, so a deploy
-// never leaves someone with an old script on a new page.
+// rarely leaves someone with an old script on a new page. If the network takes too long, the saved copy is used.
 const CACHE = "ts-archive-v1"
+const SLOW = 3000 // ms
 const CORE = [
   "./", "style.css", "i18n.js", "data.js", "eraArt.js", "script.js", "snapshot.json",
   "assets/fonts/sofia-sans.woff2", "assets/fonts/sofia-sans-extra-condensed.woff2",
@@ -21,22 +22,32 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url)
   // The sheet and the YouTube thumbnails go straight to the network
   if (request.method !== "GET" || url.origin !== location.origin) return
-  event.respondWith(/\/assets\//.test(url.pathname) ? cacheFirst(request) : networkFirst(request))
+  event.respondWith(/\/assets\//.test(url.pathname) ? cacheFirst(request) : networkFirst(event))
 })
 
-async function networkFirst(request) {
+// Pages opened from the saved copy. Their files come from it too, without waiting again.
+const savedPages = new Set()
+
+async function networkFirst(event) {
+  const { request, clientId, resultingClientId } = event
   const cache = await caches.open(CACHE)
   // Every "?era=..." address is the same page
   const key = request.mode === "navigate" ? "./" : request
-  try {
-    const response = await fetch(request)
+  const network = fetch(request).then(async (response) => {
     if (response.ok) await cache.put(key, response.clone())
     return response
-  } catch (error) {
-    const saved = await cache.match(key)
-    if (saved) return saved
-    throw error
-  }
+  })
+  // Goes on after a saved answer, so the next visit is up to date
+  event.waitUntil(network.catch(() => {}))
+
+  const saved = await cache.match(key)
+  if (!saved) return network
+  const wait = savedPages.has(clientId) ? 0 : SLOW
+  const late = new Promise((resolve) => setTimeout(resolve, wait))
+  const response = await Promise.race([network.catch(() => null), late])
+  if (response) return response
+  if (request.mode === "navigate") savedPages.add(resultingClientId)
+  return saved
 }
 
 async function cacheFirst(request) {

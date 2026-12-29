@@ -38,3 +38,4 @@
 | Filters with no results | Suggestion, all eras or clear |
 | Page that doesn't exist | `404.html`, with a way back |
 | Offline after a visit | Works |
+| Very slow connection after a visit | The saved copy, after 3 s |
