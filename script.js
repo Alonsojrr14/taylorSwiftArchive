@@ -373,7 +373,7 @@ class TaylorArchive {
     $("emptyClear").addEventListener("click", clear)
     $("emptyAllEras").addEventListener("click", (e) => this.selectEra("", e.target))
     $("retryButton").addEventListener("click", () => this.load())
-    $("loadMore").addEventListener("click", () => this.showMore(PAGE_SIZE, true))
+    $("loadMore").addEventListener("click", () => { this.showMore(PAGE_SIZE, true); this.saveSpot() })
     $("random").addEventListener("click", () => {
       const options = this.results.filter((item) => item.links.length)
       open(options[Math.floor(Math.random() * options.length)].links[0], "_blank", "noopener")

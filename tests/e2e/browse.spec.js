@@ -55,7 +55,15 @@ test("reload and back keep the place in the list", async ({ site, page }) => {
   await page.waitForTimeout(500) // the place is saved when scrolling stops
   await page.reload()
   await expect(site.items).toHaveCount(48)
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY / 10))).toBe(150)
+  // Less than one item of tolerance: text may wrap differently until the fonts arrive
+  await expect.poll(() => page.evaluate(() => Math.abs(scrollY - 1500))).toBeLessThan(60)
+})
+
+test("reloading right after load more keeps the items", async ({ site, page }) => {
+  await site.open("/?era=red")
+  await site.more.click()
+  await page.reload()
+  await expect(site.items).toHaveCount(48)
 })
 
 test("years inside an era", async ({ site, page }) => {
