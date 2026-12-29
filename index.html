@@ -2,115 +2,206 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Taylor Swift Archive</title>
+  <meta name="description" data-t-attr="content:description" content="Entrevistas, matérias e aparições da Taylor Swift, era por era.">
+  <meta name="theme-color" content="#9c3518">
+  <meta property="og:title" content="Taylor Swift Archive">
+  <meta property="og:description" content="Entrevistas, matérias e aparições da Taylor Swift, era por era.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://alonsojrr14.github.io/taylorSwiftArchive/">
+  <meta property="og:image" content="https://alonsojrr14.github.io/taylorSwiftArchive/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="pt" href="https://alonsojrr14.github.io/taylorSwiftArchive/?lang=pt">
+  <link rel="alternate" hreflang="en" href="https://alonsojrr14.github.io/taylorSwiftArchive/?lang=en">
+  <link rel="alternate" hreflang="es" href="https://alonsojrr14.github.io/taylorSwiftArchive/?lang=es">
+  <link rel="alternate" hreflang="x-default" href="https://alonsojrr14.github.io/taylorSwiftArchive/">
+
+  <script>
+    // Before the CSS, so a saved theme doesn't flash
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="i18n.js"></script>
 
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
   <link rel="shortcut icon" href="./assets/icons/favicon.ico">
-
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
-
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/android-chrome-192x192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icons/android-chrome-512x512.png">
-
   <link rel="manifest" href="./assets/icons/site.webmanifest">
-
 </head>
 <body>
-  <header class="header">
-    <div class="container">
-      <div class="header__content">
-        <h1 class="header__title">
-          <span class="header__icon">🎵</span>
-          Taylor Swift Archive
-          <span class="header__icon">🎸</span>
-        </h1>
-        <p class="header__subtitle">Complete archive of interviews, performances, and content</p>
-        <p class="header__subtitle">Created by <a href="https://www.instagram.com/alonsojrr14/" target="_blank">@Alonsojrr14</a> with research from <a href="https://docs.google.com/spreadsheets/d/1DuapHXlUsRBN8H7lfdLFzTelJVA0En3HbZ3_W109v04/edit?usp=sharing" target="_blank">Interviews Timeline</a></p>
+  <svg hidden>
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l9 10h5M3 17h4l3-3.3M13 9.6 16 7h5M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+      <symbol id="i-magazine" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></symbol>
+      <symbol id="i-news" viewBox="0 0 24 24"><path d="M3 5h14v14H5a2 2 0 0 1-2-2zM17 9h4v8a2 2 0 0 1-4 0M7 9h6M7 13h6"/></symbol>
+      <symbol id="i-radio" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v6M8 20h8"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-event" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-other" viewBox="0 0 24 24"><path d="m12 3 2.6 5.8 6.4.7-4.8 4.2 1.4 6.3-5.6-3.3L6.4 20l1.4-6.3L3 9.5l6.4-.7z"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#results" data-t="skip">Pular para os resultados</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero__top">
+        <a class="hero__brand" id="home" translate="no" href="./">Taylor Swift Archive</a>
+        <div class="hero__tools">
+          <div class="select lang" id="langSelect">
+            <span class="lang__label" id="langSelect-label" data-t="language">Idioma</span>
+            <button class="lang__button" type="button" id="langSelect-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langSelect-panel" aria-labelledby="langSelect-label langSelect-value"><span id="langSelect-value">PT</span><svg><use href="#i-chevron"/></svg></button>
+            <div class="select__panel" id="langSelect-panel" hidden>
+              <ul class="select__list" id="langSelect-list" translate="no" role="listbox" tabindex="-1" aria-labelledby="langSelect-label"></ul>
+            </div>
+          </div>
+          <button class="hero__theme" id="themeToggle" type="button" data-t-attr="aria-label:theme" aria-label="Mudar tema"><svg><use href="#i-theme"/></svg></button>
+        </div>
       </div>
+      <h1 class="hero__title" translate="no" id="heroTitle">Taylor Swift Archive</h1>
+      <p class="hero__sub" id="heroSub" data-t="loading">Carregando…</p>
     </div>
   </header>
 
-  <section class="filters-section">
-    <div class="container">
-      <div class="filters">
-        <div class="filters__group">
-          <label for="eraFilter" class="filters__label">Era</label>
-          <select id="eraFilter" class="filters__select">
-            <option value="">Todas as Eras</option>
-          </select>
+  <div class="bar">
+    <div class="wrap">
+      <div class="bar__row">
+        <div class="search" role="search">
+          <svg><use href="#i-search"/></svg>
+          <input id="search" type="search" data-t-attr="placeholder:search, aria-label:search" placeholder="Buscar no arquivo" aria-label="Buscar no arquivo" autocomplete="off" enterkeyhint="search">
+          <button class="search__clear" id="clearSearch" type="button" data-t-attr="aria-label:clearSearch" aria-label="Limpar busca" hidden><svg><use href="#i-close"/></svg></button>
         </div>
-        
-        <div class="filters__group">
-          <label for="typeFilter" class="filters__label">Tipo</label>
-          <select id="typeFilter" class="filters__select">
-            <option value="">Todos os Tipos</option>
-          </select>
-        </div>
-        
-        <div class="filters__group">
-          <label for="interviewerFilter" class="filters__label">Entrevistador</label>
-          <select id="interviewerFilter" class="filters__select">
-            <option value="">Todos os Entrevistadores</option>
-          </select>
-        </div>
-      
-        <button id="clearFilters" class="filters__clear" type="button">
-          <span>Limpar Filtros</span>
-        </button>
-      
-        <button id="applyFilters" class="filters__apply" type="button">
-          <span>Aplicar Filtros</span>
+        <button class="btn bar__filter" id="openFilters" type="button" aria-haspopup="dialog">
+          <svg><use href="#i-filter"/></svg><span data-t="filters">Filtros</span><b id="filterBadge" hidden></b>
         </button>
       </div>
-  
-      <div class="results-counter">
-        <span id="resultsCount">Carregando...</span>
-      </div>
+      <nav class="beads" id="beads" data-t-attr="aria-label:eras" aria-label="Eras"></nav>
     </div>
-  </section>
+  </div>
 
-  <button id="showFiltersBtn" class="show-filters-btn" style="display: none;">
-    Filtrar
-  </button>
+  <div class="wrap layout">
+    <aside class="sidebar" id="sidebar" data-t-attr="aria-label:filters" aria-label="Filtros">
+      <form class="filters" id="filters">
+        <fieldset>
+          <legend data-t="type">Tipo</legend>
+          <div class="chips" id="typeChips"></div>
+        </fieldset>
+        <div class="select" id="yearSelect">
+          <span class="select__label" id="yearSelect-label" data-t="year">Ano</span>
+          <button class="select__button" type="button" id="yearSelect-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="yearSelect-panel" aria-labelledby="yearSelect-label yearSelect-value"><span id="yearSelect-value" data-t="all">Todos</span><svg><use href="#i-chevron"/></svg></button>
+          <div class="select__panel" id="yearSelect-panel" hidden>
+            <ul class="select__list" id="yearSelect-list" role="listbox" tabindex="-1" aria-labelledby="yearSelect-label"></ul>
+          </div>
+        </div>
+        <div class="select" id="interviewerSelect">
+          <span class="select__label" id="interviewerSelect-label" data-t="interviewer">Entrevistador(a)</span>
+          <button class="select__button" type="button" id="interviewerSelect-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="interviewerSelect-panel" aria-labelledby="interviewerSelect-label interviewerSelect-value"><span id="interviewerSelect-value" data-t="all">Todos</span><svg><use href="#i-chevron"/></svg></button>
+          <div class="select__panel" id="interviewerSelect-panel" hidden>
+            <input class="select__search" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="interviewerSelect-list" data-t-attr="aria-label:findName, placeholder:findName" aria-label="Buscar nome" placeholder="Buscar nome" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <ul class="select__list" id="interviewerSelect-list" translate="no" role="listbox" tabindex="-1" aria-labelledby="interviewerSelect-label"></ul>
+          </div>
+        </div>
+        <fieldset>
+          <legend data-t="order">Ordem</legend>
+          <div class="segments">
+            <label><input type="radio" name="sort" value="" checked><span data-t="oldest">Mais antigos</span></label>
+            <label><input type="radio" name="sort" value="newest"><span data-t="newest">Mais recentes</span></label>
+          </div>
+        </fieldset>
+        <label class="switch"><span data-t="linked">Só com link</span><input type="checkbox" role="switch" id="linkFilter"></label>
+      </form>
+    </aside>
 
-  <main class="main">
-    <div class="container">
-      <div id="loading" class="loading">
-        <div class="loading__spinner"></div>
-        <p>Carregando arquivo...</p>
+    <main id="results" tabindex="-1">
+      <div class="status" id="status">
+        <p id="resultsCount" role="status" data-t="loading">Carregando…</p>
+        <button class="btn btn--quiet" id="random" type="button" hidden><svg><use href="#i-shuffle"/></svg><span data-t="random">Aleatório</span></button>
+      </div>
+      <div class="years" id="years" role="group" data-t-attr="aria-label:year" aria-label="Ano" hidden></div>
+      <div class="active" id="activeFilters" hidden></div>
+      <p class="notice" id="notice" role="status" hidden></p>
+
+      <noscript>
+        <style>#status, .bar, .sidebar, .hero__tools, #heroSub { display: none }</style>
+        <div class="message">
+          <h2>JavaScript</h2>
+          <p>Ative o JavaScript para usar o site, ou <a href="https://docs.google.com/spreadsheets/d/1DuapHXlUsRBN8H7lfdLFzTelJVA0En3HbZ3_W109v04/edit?usp=sharing">abra a planilha</a>.</p>
+          <p lang="en">Turn on JavaScript to use this site, or open the spreadsheet above.</p>
+        </div>
+      </noscript>
+
+      <div class="list" id="list"></div>
+      <div class="more" id="more" hidden>
+        <p id="moreInfo"></p>
+        <button class="btn btn--solid" id="loadMore" type="button" data-t="loadMore">Carregar mais</button>
       </div>
 
-      <div id="error" class="error" style="display: none;">
-        <div class="error__icon">⚠️</div>
-        <h3>Erro ao carregar dados</h3>
-        <p id="errorMessage"></p>
-        <button id="retryButton" class="error__retry">Tentar Novamente</button>
+      <div class="message" id="error" role="alert" hidden>
+        <h2 data-t="errorTitle">Não deu para carregar</h2>
+        <p id="errorMessage" data-t="errorHelp">Verifique sua conexão.</p>
+        <button class="btn btn--solid" id="retryButton" type="button" data-t="retry">Tentar de novo</button>
       </div>
 
-      <div id="content" class="content" style="display: none;"></div>
-
-      <div id="emptyState" class="empty-state" style="display: none;">
-        <div class="empty-state__icon">🔍</div>
-        <h3>Nenhum resultado encontrado</h3>
-        <p>Tente ajustar os filtros para encontrar o que procura.</p>
+      <div class="message" id="emptyState" hidden>
+        <h2 data-t="emptyTitle">Nada encontrado</h2>
+        <div class="message__actions">
+          <button class="btn btn--solid" id="emptySuggestion" type="button" hidden></button>
+          <button class="btn btn--solid" id="emptyAllEras" type="button" hidden></button>
+          <button class="btn" id="emptyClear" type="button" data-t="clearAll">Limpar tudo</button>
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <footer class="footer">
-    <div class="container">
-      <p>&copy; ZeroByte 2025 - Taylor Swift Archive.</p>
+    <div class="wrap">
+      <p><span data-t="madeBy">Criado por</span> <a href="https://www.instagram.com/alonsojrr14/" target="_blank" rel="noopener">@Alonsojrr14</a> · <span data-t="basedOn">Dados:</span> <a href="https://docs.google.com/spreadsheets/d/1DuapHXlUsRBN8H7lfdLFzTelJVA0En3HbZ3_W109v04/edit?usp=sharing" target="_blank" rel="noopener" translate="no">Interviews Timeline</a></p>
+      <p><span data-t="disclaimer">Projeto de fã, sem vínculo com Taylor Swift.</span> &copy; ZeroByte 2025</p>
     </div>
   </footer>
 
-  <div id="filtersBackdrop" class="filters-backdrop" aria-hidden="true"></div>
+  <!-- On small screens script.js moves the filters form in here -->
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+    <div class="sheet__head">
+      <h2 id="sheetTitle" data-t="filters">Filtros</h2>
+      <button class="sheet__close" id="closeSheet" type="button" data-t-attr="aria-label:closeFilters" aria-label="Fechar filtros"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet__body" id="sheetBody"></div>
+    <div class="sheet__foot">
+      <button class="btn" id="clearFilters" type="button" data-t="clear">Limpar</button>
+      <button class="btn btn--solid" id="applyFilters" type="button">Ver resultados</button>
+    </div>
+  </dialog>
 
+  <script>if (typeof translatePage === "function") translatePage()</script>
+  <script src="data.js"></script>
+  <script src="eraArt.js"></script>
   <script src="script.js"></script>
+  <script>
+    // A file didn't load, or the browser is too old to run it
+    if (!window.siteStarted) {
+      for (const id of ["status", "heroSub"]) document.getElementById(id).hidden = true
+      for (const part of document.querySelectorAll(".bar, .sidebar, .hero__tools")) part.hidden = true
+      document.getElementById("error").hidden = false
+      document.getElementById("retryButton").addEventListener("click", () => location.reload())
+    }
+  </script>
 </body>
 </html>
